@@ -638,7 +638,9 @@ addEventListener('keydown', e => {
   if (G.st === 'talk' && /Escape|KeyN/.test(e.code)) { e.preventDefault(); talkNext(true); return; }
   if (e.code === 'Space') { e.preventDefault(); if (G.st === 'play') jump(); }
   if (/Shift|KeyE|KeyX/.test(e.code)) { e.preventDefault(); if (G.st === 'play') belly(); }
-  if (e.code === 'Enter' && (G.st === 'menu' || G.st === 'pause')) start();
+  const inMenu = G.st === 'menu' || G.st === 'pause';
+  if (inMenu && pageId !== 'pgHome') { if (e.code === 'Escape') page('pgHome'); return; } // på en underside går Esc tilbake
+  if (e.code === 'Enter' && inMenu && !(e.target.closest && e.target.closest('.tiles'))) start();
   if (e.code === 'Escape' || e.code === 'KeyP') { if (G.st === 'play') pause(); else if (G.st === 'pause') start(); }
   if (e.code === 'KeyM') toggleSound();
 });
@@ -1065,15 +1067,16 @@ function fishAnim(T) {
 }
 
 // ---------- kamera ----------
-let camYaw = Math.PI;
+let camYaw = Math.PI, menuY = 1.1;
 const look = new THREE.Vector3(), camT = new THREE.Vector3();
 function camUpdate(dt, T) {
   const k = 1 - Math.exp(-5 * dt);
   if (G.st === 'menu') {
     const a = O.hd + Math.sin(T * 0.25) * 0.7;
     camT.set(O.x + Math.sin(a) * 5.2, O.y + 2.1, O.z + Math.cos(a) * 5.2);
-    const side = innerWidth > 640 ? 1.7 : 0;
-    look.set(O.x - Math.cos(a) * side, O.y + 1.1, O.z + Math.sin(a) * side);
+    const up = innerHeight > innerWidth, side = up ? 0 : innerHeight <= 430 ? 1.8 * innerWidth / innerHeight : 1.7; // på høykant står oteren over knappene
+    menuY += ((up ? (pageId === 'pgHome' ? 0.5 : -0.5) : 1.1) - menuY) * k;
+    look.set(O.x - Math.cos(a) * side, O.y + menuY, O.z + Math.sin(a) * side);
     camT.y = Math.max(camT.y, ground(camT.x, camT.z, 99) + 1.2);
     if (cam.position.distanceTo(camT) > 3) cam.position.copy(camT); else cam.position.lerp(camT, k);
   } else {
@@ -1163,21 +1166,30 @@ function menuButtons() {
   const best = SAVE.best[LV.id];
   $('best').textContent = best ? `Rekord i ${LV.name}: ${best} poeng` : '';
 }
+// menyen har en enkel forside og fire undersider
+let pageId = 'pgHome';
+function page(id) {
+  pageId = id;
+  ['pgHome', 'pgLvl', 'pgCos', 'pgHelp', 'pgSet'].forEach(p => $(p).classList.toggle('hide', p !== id));
+  const p = $(id); p.scrollTop = $('menu').scrollTop = 0;
+  setTimeout(() => (id === 'pgHome' ? $('bStart') : p.querySelector('button')).focus({ preventScroll: true }), 50);
+}
+$('menu').querySelectorAll('[data-pg]').forEach(b => b.addEventListener('click', () => page(b.dataset.pg)));
 function showMenu(paused) {
   unlockMouse();
   $('mSub').textContent = paused ? 'Pause' : LV.name;
-  $('mStory').textContent = LV.story;
+  $('mStory').textContent = $('mStory2').textContent = LV.story;
   $('bStart').textContent = paused ? 'Fortsett' : 'Start';
-  $('lvlWrap').classList.toggle('hide', !!paused);
+  $('tLvl').classList.toggle('hide', !!paused); $('menu').classList.toggle('paus', !!paused);
   menuButtons();
-  $('menu').classList.remove('hide');
-  setTimeout(() => $('bStart').focus({ preventScroll: true }), 50);
+  $('menu').classList.remove('hide'); document.body.classList.add('meny');
+  page('pgHome');
 }
 function start() {
   audioInit();
   if (G.st === 'menu') { K.camSnap(); msg(LV.hello || 'Klar!', 3.4); }
   G.st = 'play';
-  ['menu', 'end'].forEach(id => $(id).classList.add('hide'));
+  ['menu', 'end'].forEach(id => $(id).classList.add('hide')); document.body.classList.remove('meny');
   ['hud', 'prog', 'tbtns'].forEach(id => $(id).classList.remove('hide'));
 }
 function pause() { G.st = 'pause'; showMenu(true); }
@@ -1197,14 +1209,14 @@ function finish() {
   nextId = res.next && K.levels[res.next] ? res.next : null;
   $('bNext').classList.toggle('hide', !nextId);
   if (nextId) $('bNext').textContent = 'Videre til ' + K.levels[nextId].name;
-  setTimeout(() => { $('end').classList.remove('hide'); setTimeout(() => (nextId ? $('bNext') : $('bAgain')).focus({ preventScroll: true }), 50); }, 1400);
+  setTimeout(() => { $('end').classList.remove('hide'); document.body.classList.add('meny'); setTimeout(() => (nextId ? $('bNext') : $('bAgain')).focus({ preventScroll: true }), 50); }, 1400);
 }
 $('bStart').addEventListener('click', start);
 $('bAgain').addEventListener('click', () => { resetAll(); G.st = 'menu'; $('end').classList.add('hide'); start(); });
 $('bNext').addEventListener('click', () => { $('end').classList.add('hide'); loadLevel(nextId); G.st = 'menu'; showMenu(false); });
 $('bPause').addEventListener('click', () => { if (G.st === 'play') pause(); });
-function toggleSound() { muted = !muted; if (master) master.gain.value = muted ? 0 : 0.6; $('bSound').textContent = muted ? 'Lyd av' : 'Lyd på'; }
-$('bSound').addEventListener('click', toggleSound);
+function toggleSound() { muted = !muted; if (master) master.gain.value = muted ? 0 : 0.6; $('bSound').textContent = $('bSound2').textContent = muted ? 'Lyd av' : 'Lyd på'; }
+$('bSound').addEventListener('click', toggleSound); $('bSound2').addEventListener('click', toggleSound);
 document.addEventListener('visibilitychange', () => { if (document.hidden && G.st === 'play') pause(); });
 K.pause = pause;
 

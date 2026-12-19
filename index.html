@@ -67,10 +67,43 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .prize{margin-top:16px;background:#f0861f;color:#1a1006;border-radius:18px;padding:12px 16px;font-weight:700}
 .prize b{font:800 22px "Baloo 2",sans-serif;display:block}
 @media(max-width:640px){
- .ov{background:#0b283ee8;align-items:flex-start}
+ #end{background:#0b283ee8;align-items:flex-start}
  #prog{top:66px;width:calc(100vw - 24px)}
  #warn{top:110px}
 }
+
+/* forsiden: tittel, Start og fire knapper. Alt annet ligger på undersider, så den får plass på en telefon */
+#menu,#menu .pg{scrollbar-width:thin;scrollbar-color:#ffffff66 transparent}
+#menu .box{max-width:440px}
+#mStory{display:none}
+#pgHome .btn{width:100%}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}
+.paus .tiles{grid-template-columns:repeat(3,1fr)}
+.tiles button{background:#0b283e99;color:#fff;border:2px solid #ffffff55;border-radius:16px;min-height:50px;padding:4px 6px;font-weight:800;font-size:16px}
+.pgh{display:flex;align-items:center;gap:14px}
+.pgh button{background:#ffffff22;color:#fff;border:0;border-radius:99px;min-height:44px;padding:0 18px;font-weight:800;flex:none}
+.pgh h2{font-size:26px;font-weight:800}
+#menu .pg .cos{display:grid;grid-template-columns:repeat(2,1fr)}
+#menu .keys{font-size:16px}
+@media(min-width:900px) and (min-height:560px){#mStory{display:block}}
+@media(max-height:430px) and (orientation:landscape){
+ #menu .box{max-width:min(440px,56vw)}
+ #menu{padding-block:10px}
+ #menu h1{font-size:40px}
+ #pgHome .btn{margin-top:12px;min-height:50px;padding-block:4px}
+ .tiles,.paus .tiles{grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+ .paus .tiles{grid-template-columns:repeat(3,1fr)}
+ .tiles button{font-size:14px;padding:4px 2px}
+}
+@media(orientation:portrait){
+ #menu{padding:18px 16px 22px;background:linear-gradient(180deg,#0b283ed9 0,#0b283e00 32%,#0b283e00 50%,#0b283ee0 76%)}
+ #menu .box{max-width:520px;margin:0 auto;display:flex;flex-direction:column}
+ #mStory{display:none}
+ #pgHome{flex:1;display:flex;flex-direction:column;text-align:center}
+ #pgHome .go{margin-top:auto}
+ #menu .pg{margin-top:auto;max-height:60vh;max-height:60dvh;overflow:auto;background:#0b283eeb;border-radius:22px;padding:14px}
+}
+body.meny :is(#hud,#prog,#tbtns,#quest,#warn,#msg,#touch){display:none}
 
 #en{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#4a6274;margin-top:4px}
 #en i{display:block;width:90px;height:9px;border-radius:9px;background:#d5e6ef;overflow:hidden}
@@ -128,24 +161,45 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 <div id="menu" class="ov hide">
   <div class="box">
-    <h1>Oterdalen</h1>
-    <div class="sub" id="mSub">Snøfjellet</div>
-    <p id="mStory"></p>
-    <div id="lvlWrap"><div class="lab">Velg område</div><div class="cos" id="lvls"></div></div>
-    <div class="lab">Velg kostyme</div>
-    <div class="cos" id="cos"></div>
-    <div class="lab">Grafikk</div>
-    <div class="cos" id="gfx"></div>
-    <button class="btn" id="bStart">Start</button>
-    <div class="keys" id="keys">
-      <b>Piltaster / WASD</b><span>Gå og styr. Fram padler når du sklir.</span>
-      <b>Shift eller E</b><span>Skli på magen. I vannet: ligg på ryggen og hvil. Ved en hund: bit i båndet.</span>
-      <b>Mellomrom</b><span>Hopp, også opp av vannet</span>
-      <b>Pil ned i dypt vann</b><span>Dykk (i Fjorden). Slipp for å flyte opp.</span>
-      <b>Mus</b><span>Klikk i spillet, så styrer musa sammen med tastene. Venstre knapp: hopp. Høyre knapp: mage. Esc slipper musa.</span>
-      <b>Esc</b><span>Pause</span>
+    <div id="pgHome">
+      <h1>Oterdalen</h1>
+      <div class="sub" id="mSub">Snøfjellet</div>
+      <p id="mStory"></p>
+      <div class="go">
+        <button class="btn" id="bStart">Start</button>
+        <div class="tiles">
+          <button data-pg="pgLvl" id="tLvl">Områder</button><button data-pg="pgCos">Kostymer</button><button data-pg="pgHelp">Hjelp</button><button data-pg="pgSet">Valg</button>
+        </div>
+      </div>
     </div>
-    <p id="best"></p>
+    <div id="pgLvl" class="pg hide">
+      <div class="pgh"><button data-pg="pgHome">Tilbake</button><h2>Områder</h2></div>
+      <div class="cos" id="lvls"></div>
+      <p id="best"></p>
+    </div>
+    <div id="pgCos" class="pg hide">
+      <div class="pgh"><button data-pg="pgHome">Tilbake</button><h2>Kostymer</h2></div>
+      <div class="cos" id="cos"></div>
+    </div>
+    <div id="pgHelp" class="pg hide">
+      <div class="pgh"><button data-pg="pgHome">Tilbake</button><h2>Hjelp</h2></div>
+      <p id="mStory2"></p>
+      <div class="keys" id="keys">
+        <b>Piltaster / WASD</b><span>Gå og styr. Fram padler når du sklir.</span>
+        <b>Shift eller E</b><span>Skli på magen. I vannet: ligg på ryggen og hvil. Ved en hund: bit i båndet.</span>
+        <b>Mellomrom</b><span>Hopp, også opp av vannet</span>
+        <b>Pil ned i dypt vann</b><span>Dykk (i Fjorden). Slipp for å flyte opp.</span>
+        <b>Mus</b><span>Klikk i spillet, så styrer musa sammen med tastene. Venstre knapp: hopp. Høyre knapp: mage. Esc slipper musa.</span>
+        <b>Esc</b><span>Pause</span>
+      </div>
+    </div>
+    <div id="pgSet" class="pg hide">
+      <div class="pgh"><button data-pg="pgHome">Tilbake</button><h2>Valg</h2></div>
+      <div class="lab">Grafikk</div>
+      <div class="cos" id="gfx"></div>
+      <div class="lab">Lyd</div>
+      <div class="cos"><button id="bSound2">Lyd på</button></div>
+    </div>
   </div>
 </div>
 
