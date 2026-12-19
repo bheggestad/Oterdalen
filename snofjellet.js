@@ -124,7 +124,7 @@ lv.build = function (grp) {
   // skilt
   const place = (g, x, z, ry) => { g.position.set(x, h(x, z), z); g.rotation.y = ry; grp.add(g); };
   const signs = () => {
-    place(K.sign(['Kosebollens hi'], 2.8), -5.6, 13.5, Math.PI);
+    place(K.sign(['Kosebollens hi'], 2.8), -14.2, 13.2, Math.PI - 0.35); // ikke bak oteren: der står kameraet ved start
     place(K.sign(['Snøfjellet', 'Legg deg på magen!'], 3.2), cx(0) + 7.5, 2, 0);
     place(K.sign(['Siste etappe', 'Skli fra ørnen!'], 3.2), cx(RACE - 12) + 10, -(RACE - 12), 0);
     const D = FINISH;

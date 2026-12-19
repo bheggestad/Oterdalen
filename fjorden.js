@@ -70,7 +70,7 @@ const water = (x, z) => -z > -24 ? 0 : null;
 const lv = {
   id: 'fjorden', name: 'Fjorden',
   story: 'Med Nuppa trygt på ryggen svømmer Kosebollen ut i fjorden. Dykk etter fisk i tareskogen, flyt på ryggen med Nuppa for dobbelt poeng, og snik dere forbi spekkhoggeren hjem til mor og far.',
-  hello: 'Velkommen til Fjorden! Svøm ut, og dykk med pil ned i dypt vann.',
+  hello: K.isTouch ? 'Velkommen til Fjorden! Svøm ut, og dra spaken ned for å dykke.' : 'Velkommen til Fjorden! Svøm ut, og dykk med pil ned i dypt vann.',
   labels: ['Elveosen', 'Hjemme'], d0: -12, finish: FIN, zMin: -(FIN - 2), zMax: 24,
   start: { x: cx(-12), z: 12, hd: PI },
   sky: [0xffd6ae, 0x5a8cc8, 90, 380, 0x4a6a74],
@@ -423,7 +423,7 @@ lv.scoreMul = f => {
 lv.quest = () => {
   const D = -O.z;
   if (Q.home) return 'Hjemme hos mor og far!';
-  if (D < 100) return 'Mål: svøm ut i fjorden (pil ned = dykk)';
+  if (D < 100) return (K.isTouch ? 'Mål: svøm ut i fjorden (spaken ned = dykk)' : 'Mål: svøm ut i fjorden (pil ned = dykk)');
   if (D < 300) return 'Tareskogen: dykk etter fisk' + (Q.shell ? '' : ' · Finn Fjordbunnen');
   if (D < 602) {
     const hunting = E.st === 'hunt' || E.st === 'wind' || E.st === 'charge';

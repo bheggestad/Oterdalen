@@ -255,7 +255,7 @@ function sign(lines, w = 3) {
   const g = new THREE.Group();
   const post = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 2.2, 6), woodM); post.position.y = 1.1; g.add(post);
   const mats = [woodM, woodM, woodM, woodM, Lam(0xffffff, { map: textTex(lines, 512, 256, '#8a5a32', '#fff3df', 92), bumpMap: TX.woodBump, bumpScale: 0.4, roughness: 0.8 }), woodM];
-  const board = new THREE.Mesh(new THREE.BoxGeometry(w, w / 2, 0.12), mats); board.position.y = 2.1; g.add(board);
+  const board = new THREE.Mesh(new THREE.BoxGeometry(w, w / 2, 0.12), mats); board.position.set(0, 2.1, 0.17); g.add(board); // foran stolpen
   g.children.forEach(c => c.castShadow = true);
   return g;
 }

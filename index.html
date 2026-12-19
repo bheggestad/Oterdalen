@@ -37,9 +37,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #tbtns{position:fixed;top:12px;right:12px;display:flex;gap:8px;z-index:5}
 #tbtns button{min-width:44px;height:44px;border:0;border-radius:14px;background:#ffffffe6;color:#0d3b5a;font-weight:800;padding:0 12px;box-shadow:0 4px 16px #0d3b5a33}
 
-#msg{position:fixed;top:max(150px,28%);left:50%;transform:translateX(-50%);background:#0d3b5ae6;color:#fff;font:800 21px/1.2 "Baloo 2",sans-serif;padding:10px 22px;border-radius:18px;text-align:center;max-width:min(560px,90vw);opacity:0;transition:opacity .3s;pointer-events:none;z-index:6}
+#msg{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#0d3b5ae6;color:#fff;font:800 21px/1.2 "Baloo 2",sans-serif;padding:10px 22px;border-radius:18px;text-align:center;width:max-content;max-width:min(560px,calc(100vw - 340px));opacity:0;transition:opacity .3s;pointer-events:none;z-index:6}
 #msg.on{opacity:1}
-#warn{position:fixed;top:88px;left:50%;transform:translateX(-50%);background:#c4462f;color:#fff;font:800 19px/1.2 "Baloo 2",sans-serif;padding:8px 20px;border-radius:99px;text-align:center;max-width:90vw;pointer-events:none;z-index:6;box-shadow:0 4px 16px #0004}
+#warn{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#c4462f;color:#fff;font:800 19px/1.2 "Baloo 2",sans-serif;padding:8px 20px;border-radius:99px;text-align:center;max-width:90vw;pointer-events:none;z-index:6;box-shadow:0 4px 16px #0004}
 @media (prefers-reduced-motion:no-preference){#warn{animation:pulse .7s ease-in-out infinite alternate}@keyframes pulse{to{transform:translateX(-50%) scale(1.06)}}}
 .pop{position:fixed;font:800 28px "Baloo 2",sans-serif;color:#fff;text-shadow:0 2px 0 #0d3b5a,0 0 10px #0d3b5a;pointer-events:none;transform:translate(-50%,-50%);animation:up 1s ease-out forwards;z-index:4;white-space:nowrap}
 .pop.g{color:#ffd21f;font-size:34px}.pop.l{color:#ffc2a8}.pop.m{color:#ffb0a0}
@@ -68,8 +68,6 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .prize b{font:800 22px "Baloo 2",sans-serif;display:block}
 @media(max-width:640px){
  #end{background:#0b283ee8;align-items:flex-start}
- #prog{top:66px;width:calc(100vw - 24px)}
- #warn{top:110px}
 }
 
 /* forsiden: tittel, Start og fire knapper. Alt annet ligger på undersider, så den får plass på en telefon */
@@ -111,7 +109,7 @@ body.meny :is(#hud,#prog,#tbtns,#quest,#warn,#msg,#touch){display:none}
 #air{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#4a6274;margin-top:4px}
 #air span{min-width:46px}#air i{display:block;width:90px;height:9px;border-radius:9px;background:#d5e6ef;overflow:hidden}
 #air s{display:block;height:100%;width:100%;background:#3aa6e0;border-radius:9px}
-#quest{position:fixed;top:124px;left:12px;background:#1b5c86;color:#fff;font:800 16px/1.25 "Baloo 2",sans-serif;padding:6px 14px;border-radius:14px;z-index:5;max-width:min(300px,60vw);box-shadow:0 4px 16px #0d3b5a33}
+#quest{position:fixed;top:142px;left:12px;background:#1b5c86;color:#fff;font:800 16px/1.25 "Baloo 2",sans-serif;padding:6px 14px;border-radius:14px;z-index:5;max-width:min(300px,60vw);box-shadow:0 4px 16px #0d3b5a33}
 #talk{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));background:#fffdf7;color:#10283a;border-radius:22px;padding:16px 20px 14px;z-index:8;box-shadow:0 10px 40px #0d3b5a66;border:3px solid #8a5a32}
 #tName{font:800 20px "Baloo 2",sans-serif;color:#8a5a32}
 #tText{margin:4px 0 10px;font-size:18px}
@@ -128,6 +126,35 @@ body.meny :is(#hud,#prog,#tbtns,#quest,#warn,#msg,#touch){display:none}
 #bJump{right:22px;bottom:118px;background:#1b5c86}
 #bBelly{right:112px;bottom:30px;background:#f0861f;color:#1a1006}
 .tb.on{transform:scale(.92)}
+/* tekst under spillet holder seg øverst, så oteren og det foran ham alltid synes */
+body:has(#warn:not(.hide)) #msg{visibility:hidden}
+body:has(#talk:not(.hide)) #touch{opacity:0;pointer-events:none}
+body:has(#talk:not(.hide)) #msg{visibility:hidden}
+@media(max-width:640px),(max-height:430px){
+ #hud{top:8px;left:8px;max-width:205px;padding:4px 10px;border-radius:14px;display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}
+ #score{font-size:22px}#score small{display:none}
+ #counts{font-size:13px;gap:8px}
+ #combo{font-size:15px;right:-12px;top:-6px}
+ #en,#air{font-size:11px;gap:4px;margin:0;line-height:15px}#air span{min-width:0}#en i,#air i{width:40px;height:7px}
+ #tbtns{top:8px;right:8px;gap:6px}#tbtns button{height:40px;padding:0 9px;font-size:13px;border-radius:12px}
+ #plab{display:none}#track{height:7px}#mark{width:22px;height:22px;margin:-11px 0 0 -11px}#mark::before,#mark::after{top:6px}#mark::before{left:3px}#mark::after{right:3px}
+ #quest{font-size:13px;padding:3px 10px;border-radius:11px}
+ body:has(#msg.on) #quest,body:has(#warn:not(.hide)) #quest{visibility:hidden}
+ #msg,#warn{font-size:15px;padding:5px 14px;border-radius:13px}
+ .pop{font-size:20px}.pop.g{font-size:25px}
+ #talk,.touch #talk{bottom:10px;padding:8px 14px 10px;border-radius:18px}
+ #tName{font-size:16px}#tText{font-size:15px;line-height:1.35;margin:1px 0 6px}
+}
+@media(max-width:640px){
+ #prog{top:70px;width:calc(100vw - 48px)}
+ #quest{top:90px;left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;text-align:center}
+ #msg,#warn{top:90px;width:max-content;max-width:94vw}
+}
+@media(max-height:430px) and (min-width:641px){
+ #prog{top:14px;width:calc(100vw - 480px);min-width:150px}
+ #msg,#warn{top:58px;width:max-content;max-width:90vw}
+ #quest{top:64px;left:8px;max-width:205px}
+}
 </style>
 </head>
 <body>
