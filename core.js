@@ -1109,8 +1109,8 @@ function camUpdate(dt, T) {
   sky.position.copy(cam.position);
   sun.position.set(O.x + 38, O.y + 32, O.z - 4); sun.target.position.set(O.x, O.y, O.z); sun.target.updateMatrixWorld();
   if (wind && AC) {
-    const s = Math.hypot(O.vx, O.vz), on = O.mode === 'slide' && O.gr && G.st !== 'pause';
-    wind.g.gain.setTargetAtTime(on ? Math.min(0.22, s / 30 * 0.22) : wet() ? 0.04 : 0.02, AC.currentTime, 0.1);
+    const s = Math.hypot(O.vx, O.vz), on = O.mode === 'slide' && O.gr, live = G.st === 'play' || G.st === 'talk'; // suset hører bare til selve spillet, ikke menyene
+    wind.g.gain.setTargetAtTime(!live ? 0 : on ? Math.min(0.22, s / 30 * 0.22) : wet() ? 0.04 : 0.02, AC.currentTime, 0.1);
     wind.bp.frequency.setTargetAtTime(on ? 400 + s * 45 : wet() ? 300 : 600, AC.currentTime, 0.1);
   }
 }
@@ -1192,7 +1192,7 @@ function start() {
   ['menu', 'end'].forEach(id => $(id).classList.add('hide')); document.body.classList.remove('meny');
   ['hud', 'prog', 'tbtns'].forEach(id => $(id).classList.remove('hide'));
 }
-function pause() { G.st = 'pause'; showMenu(true); }
+function pause() { G.st = 'pause'; if (AC) AC.suspend(); showMenu(true); } // all lyd stopper; start() slår den på igjen
 let nextId = null;
 function finish() {
   G.st = 'end'; sfx('maal'); unlockMouse();
