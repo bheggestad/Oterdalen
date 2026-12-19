@@ -496,6 +496,8 @@ K.splash = splash;
 
 // ---------- lyd ----------
 let AC = null, master = null, wind = null, muted = false;
+// helt stille i pause og når lyden er slått av
+function volume() { if (master) master.gain.value = muted || G.st === 'pause' ? 0 : 0.6; }
 function audioInit() {
   if (AC) { AC.resume && AC.resume(); return; }
   try {
@@ -1188,11 +1190,11 @@ function showMenu(paused) {
 function start() {
   audioInit();
   if (G.st === 'menu') { K.camSnap(); msg(LV.hello || 'Klar!', 3.4); }
-  G.st = 'play';
+  G.st = 'play'; volume();
   ['menu', 'end'].forEach(id => $(id).classList.add('hide')); document.body.classList.remove('meny');
   ['hud', 'prog', 'tbtns'].forEach(id => $(id).classList.remove('hide'));
 }
-function pause() { G.st = 'pause'; if (AC) AC.suspend(); showMenu(true); } // all lyd stopper; start() slår den på igjen
+function pause() { G.st = 'pause'; volume(); showMenu(true); }
 let nextId = null;
 function finish() {
   G.st = 'end'; sfx('maal'); unlockMouse();
@@ -1215,7 +1217,7 @@ $('bStart').addEventListener('click', start);
 $('bAgain').addEventListener('click', () => { resetAll(); G.st = 'menu'; $('end').classList.add('hide'); start(); });
 $('bNext').addEventListener('click', () => { $('end').classList.add('hide'); loadLevel(nextId); G.st = 'menu'; showMenu(false); });
 $('bPause').addEventListener('click', () => { if (G.st === 'play') pause(); });
-function toggleSound() { muted = !muted; if (master) master.gain.value = muted ? 0 : 0.6; $('bSound').textContent = $('bSound2').textContent = muted ? 'Lyd av' : 'Lyd på'; }
+function toggleSound() { muted = !muted; volume(); $('bSound').textContent = $('bSound2').textContent = muted ? 'Lyd av' : 'Lyd på'; }
 $('bSound').addEventListener('click', toggleSound); $('bSound2').addEventListener('click', toggleSound);
 document.addEventListener('visibilitychange', () => { if (document.hidden && G.st === 'play') pause(); });
 K.pause = pause;
