@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Oterdalen</title>
+<meta name="claude:search" content="Et 3D-spill i nettleseren om en veldig søt oter. På Snøfjellet sklir han på magen, fanger fisk og gjemmer seg for ørneskyggen. I Skogselva svømmer han, ligger på ryggen, sklir i gjørmesklier og hjelper beveren med bjørkegreiner og ungene hennes for å komme over demningen. I Bygda blir han dradd på magen etter hunder i bånd, venter på grønn mann eller svømmer gjennom rør under veien, klatrer i fontenen, tar rørsklia og vinner hundeløpet. Ved Den store demningen skremmer han bort ørnen, tetter lekkasjer med gjørmeballer, ruller en stor stein inn i hullet og får lillesøster Nuppa med seg. I Fjorden dykker han i tareskogen, flyter på ryggen med Nuppa for dobbelt poeng og sniker seg forbi spekkhoggeren hjem til mor og far. På Bryggen i Bergen går han i smauene mellom trehusene, klatrer om bord i seilskuta, tar ferja over Vågen og fanger fisken som selen Sigurd kaster på Fisketorget. Kostymer som premie. Styres med tastatur, mus eller berøringsknapper.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#a9d8ee;color:#10283a;font:16px/1.45 Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+h1,h2,b.big{font-family:"Baloo 2",Nunito,system-ui,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#load{position:fixed;inset:0;display:grid;place-items:center;font:800 24px "Baloo 2",sans-serif;color:#0d3b5a;background:#a9d8ee;z-index:20}
+.hide{display:none!important}
+
+#hud{position:fixed;top:12px;left:12px;background:#ffffffe6;border-radius:18px;padding:6px 16px 8px;box-shadow:0 4px 16px #0d3b5a33;z-index:5}
+#score{font:800 34px/1 "Baloo 2",sans-serif;color:#0d3b5a}
+#score small{font:700 14px Nunito,sans-serif;color:#4a6274;margin-left:4px}
+#counts{display:flex;gap:12px;font-weight:800;font-size:15px;align-items:center}
+#counts span{display:inline-flex;align-items:center;gap:4px}
+#combo{position:absolute;right:-14px;top:-8px;background:#f0861f;color:#1a1006;font:800 18px "Baloo 2",sans-serif;border-radius:99px;padding:0 10px;transform:rotate(8deg)}
+
+#prog{position:fixed;top:16px;left:50%;transform:translateX(-50%);width:min(420px,40vw);z-index:5}
+#track{height:10px;border-radius:9px;background:#ffffffaa;position:relative;box-shadow:0 2px 8px #0d3b5a33}
+#fill{position:absolute;inset:0 auto 0 0;width:0;border-radius:9px;background:#f0861f}
+#mark{position:absolute;top:50%;left:0;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#7b4a2a;border:2px solid #fff}
+#mark::before,#mark::after{content:"";position:absolute;top:8px;width:6px;height:7px;border-radius:50%;background:#111}
+#mark::before{left:5px}#mark::after{right:5px}
+#plab{display:flex;justify-content:space-between;font-weight:800;font-size:13px;color:#fff;text-shadow:0 1px 3px #0d3b5a;margin-top:8px}
+
+#tbtns{position:fixed;top:12px;right:12px;display:flex;gap:8px;z-index:5}
+#tbtns button{min-width:44px;height:44px;border:0;border-radius:14px;background:#ffffffe6;color:#0d3b5a;font-weight:800;padding:0 12px;box-shadow:0 4px 16px #0d3b5a33}
+
+#msg{position:fixed;top:max(150px,28%);left:50%;transform:translateX(-50%);background:#0d3b5ae6;color:#fff;font:800 21px/1.2 "Baloo 2",sans-serif;padding:10px 22px;border-radius:18px;text-align:center;max-width:min(560px,90vw);opacity:0;transition:opacity .3s;pointer-events:none;z-index:6}
+#msg.on{opacity:1}
+#warn{position:fixed;top:88px;left:50%;transform:translateX(-50%);background:#c4462f;color:#fff;font:800 19px/1.2 "Baloo 2",sans-serif;padding:8px 20px;border-radius:99px;text-align:center;max-width:90vw;pointer-events:none;z-index:6;box-shadow:0 4px 16px #0004}
+@media (prefers-reduced-motion:no-preference){#warn{animation:pulse .7s ease-in-out infinite alternate}@keyframes pulse{to{transform:translateX(-50%) scale(1.06)}}}
+.pop{position:fixed;font:800 28px "Baloo 2",sans-serif;color:#fff;text-shadow:0 2px 0 #0d3b5a,0 0 10px #0d3b5a;pointer-events:none;transform:translate(-50%,-50%);animation:up 1s ease-out forwards;z-index:4;white-space:nowrap}
+.pop.g{color:#ffd21f;font-size:34px}.pop.l{color:#ffc2a8}.pop.m{color:#ffb0a0}
+@keyframes up{to{transform:translate(-50%,-190%);opacity:0}}
+
+.ov{position:fixed;inset:0;z-index:10;display:flex;padding:24px max(5vw,20px);background:linear-gradient(90deg,#0b283ef0 0,#0b283ecc 42%,#0b283e00 78%);color:#fff;overflow:auto}
+.ov .box{max-width:470px;width:100%;margin-block:auto}
+.ov h1{font-size:clamp(44px,7vw,64px);font-weight:800}
+.ov .sub{font:700 20px "Baloo 2",sans-serif;color:#ffc68a;margin-top:2px}
+.ov p{margin:12px 0 0;font-size:17px;color:#dcebf3}
+.btn{background:#f0861f;color:#1a1006;font:800 24px "Baloo 2",sans-serif;border:0;border-radius:99px;padding:8px 36px;min-height:54px;margin-top:20px;box-shadow:0 6px 0 #b05a08}
+.btn:active{transform:translateY(3px);box-shadow:0 3px 0 #b05a08}
+.lab{font-weight:800;margin-top:18px;color:#fff}
+.cos{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.cos button{background:#ffffff18;color:#fff;border:2px solid #ffffff40;border-radius:16px;padding:8px 14px;min-height:48px;font-weight:800;text-align:left}
+.cos button small{display:block;font-weight:600;font-size:13px;color:#cfe0ea}
+.cos button[aria-pressed=true]{border-color:#f0861f;background:#f0861f40}
+.cos button:disabled{opacity:.55;cursor:default}
+.keys{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin-top:18px;font-size:15px;color:#dcebf3}
+.keys b{color:#fff;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px;margin-top:16px}
+.stats div{background:#ffffff18;border-radius:16px;padding:8px 12px}
+.stats b{display:block;font:800 30px/1.1 "Baloo 2",sans-serif;color:#fff}
+.stats span{font-size:14px;color:#cfe0ea}
+.prize{margin-top:16px;background:#f0861f;color:#1a1006;border-radius:18px;padding:12px 16px;font-weight:700}
+.prize b{font:800 22px "Baloo 2",sans-serif;display:block}
+@media(max-width:640px){
+ .ov{background:#0b283ee8;align-items:flex-start}
+ #prog{top:66px;width:calc(100vw - 24px)}
+ #warn{top:110px}
+}
+
+#en{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#4a6274;margin-top:4px}
+#en i{display:block;width:90px;height:9px;border-radius:9px;background:#d5e6ef;overflow:hidden}
+#en s{display:block;height:100%;width:100%;background:#1b9a8a;border-radius:9px}
+#air{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#4a6274;margin-top:4px}
+#air span{min-width:46px}#air i{display:block;width:90px;height:9px;border-radius:9px;background:#d5e6ef;overflow:hidden}
+#air s{display:block;height:100%;width:100%;background:#3aa6e0;border-radius:9px}
+#quest{position:fixed;top:124px;left:12px;background:#1b5c86;color:#fff;font:800 16px/1.25 "Baloo 2",sans-serif;padding:6px 14px;border-radius:14px;z-index:5;max-width:min(300px,60vw);box-shadow:0 4px 16px #0d3b5a33}
+#talk{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));background:#fffdf7;color:#10283a;border-radius:22px;padding:16px 20px 14px;z-index:8;box-shadow:0 10px 40px #0d3b5a66;border:3px solid #8a5a32}
+#tName{font:800 20px "Baloo 2",sans-serif;color:#8a5a32}
+#tText{margin:4px 0 10px;font-size:18px}
+#tNext{float:right;background:#f0861f;color:#1a1006;border:0;border-radius:99px;font:800 18px "Baloo 2",sans-serif;padding:6px 22px;min-height:44px}
+#tAlt{float:right;margin-right:10px;background:#e9e2d6;color:#10283a;border:0;border-radius:99px;font:800 18px "Baloo 2",sans-serif;padding:6px 18px;min-height:44px}
+.touch #talk{bottom:180px}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.btn.alt{background:#ffffff22;color:#fff;box-shadow:0 6px 0 #0006}
+#touch{display:none}
+.touch #touch{display:block}
+#joy{position:fixed;left:22px;bottom:22px;width:136px;height:136px;border-radius:50%;background:#ffffff33;border:2px solid #ffffff99;z-index:5;touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:#ffffffd9;box-shadow:0 2px 8px #0003}
+.tb{position:fixed;width:84px;height:84px;border-radius:50%;border:0;color:#fff;font:800 20px "Baloo 2",sans-serif;z-index:5;touch-action:none;box-shadow:0 4px 0 #0003}
+#bJump{right:22px;bottom:118px;background:#1b5c86}
+#bBelly{right:112px;bottom:30px;background:#f0861f;color:#1a1006}
+.tb.on{transform:scale(.92)}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="load">Laster Snøfjellet …</div>
+
+<div id="hud" class="hide">
+  <div id="score"><span id="sc">0</span><small>poeng</small></div>
+  <div id="counts">
+    <span><svg width="24" height="14" viewBox="0 0 24 14"><ellipse cx="10" cy="7" rx="9" ry="5" fill="#8fb3c9"/><path d="M17 7 L24 1 L24 13 Z" fill="#8fb3c9"/><circle cx="5" cy="6" r="1.4" fill="#10283a"/></svg><i id="nf">0</i></span>
+    <span><svg width="24" height="14" viewBox="0 0 24 14"><ellipse cx="10" cy="7" rx="9" ry="5" fill="#ffc21a"/><path d="M17 7 L24 1 L24 13 Z" fill="#ffc21a"/><circle cx="5" cy="6" r="1.4" fill="#10283a"/></svg><i id="ng">0/3</i></span>
+  </div>
+  <div id="combo" class="hide">x2</div>
+  <div id="en" class="hide"><span>Krefter</span><i><s id="enf"></s></i></div>
+  <div id="air" class="hide"><span>Luft</span><i><s id="airf"></s></i></div>
+</div>
+<div id="quest" class="hide"></div>
+
+<div id="talk" class="hide" role="dialog" aria-live="polite">
+  <div id="tName"></div>
+  <p id="tText"></p>
+  <button id="tNext">Videre</button><button id="tAlt" class="hide">Nei takk</button>
+</div>
+
+<div id="prog" class="hide"><div id="track"><div id="fill"></div><div id="mark"></div></div><div id="plab"><span>Hiet</span><span>Tregrensa</span></div></div>
+
+<div id="tbtns" class="hide"><button id="bSound" aria-label="Lyd av eller på">Lyd på</button><button id="bPause" aria-label="Pause">Pause</button></div>
+
+<div id="msg"></div>
+<div id="warn" class="hide">Ørneskygge! Gjem deg under et tre eller skli fort!</div>
+
+<div id="menu" class="ov hide">
+  <div class="box">
+    <h1>Oterdalen</h1>
+    <div class="sub" id="mSub">Snøfjellet</div>
+    <p id="mStory"></p>
+    <div id="lvlWrap"><div class="lab">Velg område</div><div class="cos" id="lvls"></div></div>
+    <div class="lab">Velg kostyme</div>
+    <div class="cos" id="cos"></div>
+    <div class="lab">Grafikk</div>
+    <div class="cos" id="gfx"></div>
+    <button class="btn" id="bStart">Start</button>
+    <div class="keys" id="keys">
+      <b>Piltaster / WASD</b><span>Gå og styr. Fram padler når du sklir.</span>
+      <b>Shift eller E</b><span>Skli på magen. I vannet: ligg på ryggen og hvil. Ved en hund: bit i båndet.</span>
+      <b>Mellomrom</b><span>Hopp, også opp av vannet</span>
+      <b>Pil ned i dypt vann</b><span>Dykk (i Fjorden). Slipp for å flyte opp.</span>
+      <b>Mus</b><span>Klikk i spillet, så styrer musa sammen med tastene. Venstre knapp: hopp. Høyre knapp: mage. Esc slipper musa.</span>
+      <b>Esc</b><span>Pause</span>
+    </div>
+    <p id="best"></p>
+  </div>
+</div>
+
+<div id="end" class="ov hide">
+  <div class="box">
+    <h1 id="eTitle">Bra jobba!</h1>
+    <div class="stats" id="stats"></div>
+    <div id="prize"></div>
+    <p id="eNext"></p>
+    <div class="row"><button class="btn" id="bNext">Videre</button><button class="btn alt" id="bAgain">Spill igjen</button></div>
+  </div>
+</div>
+
+<div id="touch">
+  <div id="joy"><div id="knob"></div></div>
+  <button class="tb" id="bJump">Hopp</button>
+  <button class="tb" id="bBelly">Mage</button>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script>setTimeout(() => { if (!window.Oter) document.getElementById('load').textContent = 'Fikk ikke lastet 3D-motoren. Prøv å laste siden på nytt.'; }, 20000);</script>
+<script type="module">
+import * as T from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+window.THREE = Object.assign({}, T);
+window.FX = { EffectComposer, RenderPass, GTAOPass, UnrealBloomPass, OutputPass };
+const load = src => new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = fail; document.body.appendChild(s); });
+for (const f of ['core.js', 'snofjellet.js', 'skogselva.js', 'bygda.js', 'demningen.js', 'fjorden.js', 'bryggen.js']) await load(f);
+Oter.boot();
+</script>
+</body>
+</html>
