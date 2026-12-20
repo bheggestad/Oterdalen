@@ -57,15 +57,22 @@ let envRT = null;
 // tåka over vann, så den kan settes tilbake når kameraet kommer opp fra et dykk
 const skyFog = { c: new THREE.Color(), near: 70, far: 330 };
 let camUW = false;
+// Lett grafikk: kortere sikt. Kameraet tegner ikke lenger enn tåka, og himmelkula krymper innenfor det.
+const LITE_FAR = 170;
+function applyFog() {
+  if (camUW) return;
+  const lite = SAVE.gfx === 'lett';
+  scene.fog.near = lite ? Math.min(skyFog.near, 45) : skyFog.near; scene.fog.far = lite ? Math.min(skyFog.far, LITE_FAR) : skyFog.far;
+}
 function setSky(lo, hi, near, far, gnd = lo) {
   const a = new THREE.Color(lo), b = new THREE.Color(hi), g = new THREE.Color(gnd), c = new THREE.Color(), p = skyG.attributes.position, col = skyG.attributes.color;
   for (let i = 0; i < p.count; i++) { c.copy(a).lerp(b, SM(-0.02, 0.55, p.getY(i) / 900)); col.setXYZ(i, c.r, c.g, c.b); }
   col.needsUpdate = true;
-  scene.background = a; scene.fog.color.copy(a); scene.fog.near = near; scene.fog.far = far;
+  scene.background = a; scene.fog.color.copy(a);
   const ep = envG.attributes.position, ec = envG.attributes.color;
   for (let i = 0; i < ep.count; i++) { const y = ep.getY(i) / 50; if (y >= 0) c.copy(a).lerp(b, SM(0, 0.55, y)); else c.copy(a).lerp(g, SM(0, -0.25, y)); ec.setXYZ(i, c.r, c.g, c.b); }
   ec.needsUpdate = true;
-  skyFog.c.copy(a); skyFog.near = near; skyFog.far = far; sky.visible = true; camUW = false;
+  skyFog.c.copy(a); skyFog.near = near; skyFog.far = far; sky.visible = true; camUW = false; applyFog();
   if (envRT) envRT.dispose();
   envRT = pmrem.fromScene(envScene, 0.02);
   scene.environment = envRT.texture;
@@ -208,7 +215,7 @@ function rimify(m, color = 0xdcefff, power = 2.6, strength = 0.32) {
   m.customProgramCacheKey = () => 'rim' + power;
   return m;
 }
-const SG = new THREE.SphereGeometry(1, 32, 24);
+const SG = new THREE.SphereGeometry(1, 32, 24), SGlow = new THREE.SphereGeometry(1, 14, 10); // SGlow: Lett grafikk
 function S(m, sx, sy, sz, x, y, z, parent) { const e = new THREE.Mesh(SG, m); e.scale.set(sx, sy, sz); e.position.set(x, y, z); e.castShadow = true; e.receiveShadow = true; parent.add(e); return e; }
 const snowM = o => Lam(0xf4f9fc, Object.assign({ roughness: 1, roughnessMap: TX.snowRough, bumpMap: TX.snowBump, bumpScale: 1.2 }, o));
 // pels for dyr (bever m.fl.): fløyelsglans, hårstrå som bump og kantlys, som oteren
@@ -471,6 +478,21 @@ function mkNuppa() {
   return { g, body, head, arms, tail, eyes };
 }
 const OT = mkOtter();
+// Lett grafikk: de andre dyrene får enklere kuler, og glans, lakk og regnbueskimmer slås av (oteren og Nuppa beholder sitt)
+const LITE_PROPS = ['sheen', 'clearcoat', 'iridescence'];
+function liteScene() {
+  const lite = SAVE.gfx === 'lett', mine = new Set(); OT.root.traverse(o => mine.add(o));
+  [scene, ...Object.values(K.levels).map(l => l.group).filter(Boolean)].forEach(root => root.traverse(o => {
+    if (!o.isMesh || mine.has(o)) return;
+    if (o.geometry === SG || o.geometry === SGlow) o.geometry = lite ? SGlow : SG;
+    (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
+      if (!m || !m.isMeshPhysicalMaterial) return;
+      const u = m.userData;
+      if (lite) { if (!u.orig) u.orig = LITE_PROPS.map(p => m[p]); LITE_PROPS.forEach(p => m[p] = 0); }
+      else if (u.orig) LITE_PROPS.forEach((p, i) => m[p] = u.orig[i]);
+    });
+  }));
+}
 // Nuppa rir på ryggen, og ligger på magen hans når han flyter på ryggen
 OT.nuppa = mkNuppa(); OT.nuppa.g.scale.setScalar(0.42); OT.nuppa.g.visible = false; OT.pose.add(OT.nuppa.g);
 K.OT = OT; K.mkNuppa = mkNuppa;
@@ -491,6 +513,8 @@ const fgeo = new THREE.BufferGeometry(); fgeo.setAttribute('position', new THREE
 const flakes = new THREE.Points(fgeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.16, map: dotTex, transparent: true, opacity: 0.9, depthWrite: false }));
 flakes.frustumCulled = false; scene.add(flakes);
 K.emit = emit;
+const blob = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 4, 32, 32, 31); g.addColorStop(0, 'rgba(20,30,40,1)'); g.addColorStop(0.55, 'rgba(20,30,40,.6)'); g.addColorStop(1, 'rgba(20,30,40,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.7), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, opacity: 0.42, polygonOffset: true, polygonOffsetFactor: -2 })); m.rotation.x = -Math.PI / 2; m.visible = false; scene.add(m); return m; })();
 function splash(x, y, z, n = 18, f = 1) { for (let i = 0; i < n; i++) emit(x, y + 0.1, z, rr(-2.5, 2.5) * f, rr(2, 5) * f, rr(-2.5, 2.5) * f); }
 K.splash = splash;
 
@@ -553,7 +577,7 @@ Object.assign(K, { SAVE, save });
 // ---------- grafikkvalg ----------
 // Normal: ingen etterbehandling, lavere oppløsning (nettbrett). Høy: kontaktskygger (GTAO) og glød (bloom).
 const isCoarse = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
-if (SAVE.gfx !== 'hoy' && SAVE.gfx !== 'normal') SAVE.gfx = isCoarse ? 'normal' : 'hoy';
+if (!['hoy', 'normal', 'lett'].includes(SAVE.gfx)) SAVE.gfx = isCoarse ? 'normal' : 'hoy';
 function buildComposer() {
   const F = window.FX; if (!F) return false;
   const w = innerWidth, h = innerHeight;
@@ -577,14 +601,38 @@ function buildComposer() {
   composer.addPass(new F.OutputPass());
   return true;
 }
+// Lett: lavere oppløsning (justeres etter farten), ingen skygger (oteren får en myk flekk under seg) og kortere sikt
+let liteScale = clamp(+SAVE.liteScale || 0.8, 0.5, 1);
+const pixRatio = () => SAVE.gfx === 'lett' ? Math.min(window.devicePixelRatio || 1, 1) * liteScale : Math.min(window.devicePixelRatio || 1, SAVE.gfx === 'hoy' ? 2 : 1.5);
 function setGfx(q) {
   SAVE.gfx = q; save();
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, q === 'hoy' ? 2 : 1.5));
   if (q === 'hoy' && !composer && !buildComposer()) SAVE.gfx = 'normal';
+  const lite = SAVE.gfx === 'lett';
+  renderer.setPixelRatio(pixRatio());
+  sun.castShadow = !lite; renderer.shadowMap.enabled = !lite;
+  cam.far = lite ? LITE_FAR + 15 : 1500; cam.updateProjectionMatrix();
+  sky.scale.setScalar(lite ? LITE_FAR / 900 : 1);
+  applyFog(); liteScene();
   resize();
 }
 setGfx(SAVE.gfx);
 K.setGfx = setGfx;
+// fartsmåler: i Lett gås oppløsningen ned eller opp; et nettbrett som går tregt på Normal, bytter én gang til Lett
+const pf = { t: 0, n: 0, slow: 0 };
+function perfTick(raw) {
+  if (G.st !== 'play' || document.hidden || raw > 0.5) { pf.t = pf.n = 0; return; }
+  pf.t += raw; pf.n++;
+  if (pf.t < 2.5) return;
+  const fps = pf.n / pf.t; pf.t = pf.n = 0;
+  if (SAVE.gfx === 'lett') {
+    const s0 = liteScale;
+    if (fps < 27) liteScale = Math.max(0.5, liteScale - 0.1); else if (fps > 52) liteScale = Math.min(1, liteScale + 0.05);
+    if (s0 !== liteScale) { SAVE.liteScale = liteScale; save(); renderer.setPixelRatio(pixRatio()); resize(); }
+  } else if (SAVE.gfx === 'normal' && isCoarse && !SAVE.gfxPicked) {
+    if (fps < 24) { if (++pf.slow >= 2) { setGfx('lett'); msg('Spillet gikk tregt, så grafikken er nå Lett. Du kan bytte under Valg.', 4.5); } } else pf.slow = 0;
+  }
+}
+K.perf = () => ({ gfx: SAVE.gfx, scale: liteScale, pr: renderer.getPixelRatio() });
 const draw = dt => { if (SAVE.gfx === 'hoy' && composer) composer.render(dt); else renderer.render(scene, cam); };
 const COSTUMES = [
   { id: 'kosebollen', n: 'Kosebollen', how: 'Klar fra start' },
@@ -1009,6 +1057,8 @@ function animate(dt, T) {
   if (O.mode === 'dive' && dt > 0 && R() < (r.goggles.visible ? 0.6 : 0.3)) emit(O.x + fx * 0.6, O.y + 0.9, O.z + fz * 0.6, rr(-0.3, 0.3), rr(0.3, 1), rr(-0.3, 0.3), 1);
   if (r.goggles.visible) { const u = r.goggles.userData; u.k = (u.k || 0) + ((O.mode === 'dive' ? 1 : 0) - (u.k || 0)) * Math.min(1, 6 * dt); r.goggles.position.set(0, 0.64 - 0.22 * u.k, 0.04 + 0.03 * u.k); }
   flowersTick(dt);
+  blob.visible = SAVE.gfx === 'lett' && r.root.visible !== false;
+  if (blob.visible) { const wy = water(O.x, O.z), gy = ground(O.x, O.z, O.y + 0.5), y = Math.max(gy, wy === null ? -1e9 : wy); blob.position.set(O.x, y + 0.04, O.z); const k = clamp(1 - (O.y - y) * 0.25, 0.4, 1); blob.scale.setScalar(k); blob.material.opacity = 0.42 * k; }
 }
 // sommeroteren: små blomster spirer der han går, og visner etter en stund
 const FLN = 40, flowers = [], flCols = [0xffffff, 0xffd21f, 0xe0507a].map(c => new THREE.Color(c));
@@ -1105,7 +1155,7 @@ function camUpdate(dt, T) {
   if (uw !== camUW) {
     camUW = uw; sky.visible = !uw;
     if (uw) { scene.fog.color.setHex(LV.uwColor || 0x1b6773); scene.fog.near = 0.5; scene.fog.far = LV.uwFar || 42; }
-    else { scene.fog.color.copy(skyFog.c); scene.fog.near = skyFog.near; scene.fog.far = skyFog.far; }
+    else { scene.fog.color.copy(skyFog.c); applyFog(); }
     scene.background = scene.fog.color;
   }
   sky.position.copy(cam.position);
@@ -1144,7 +1194,7 @@ function loadLevel(id) {
   if (LV) scene.remove(LV.group);
   LV = K.LV = lv;
   if (!lv.group) { lv.group = new THREE.Group(); lv.fishes = []; lv.obs = []; lv.plats = []; lv.build(lv.group); }
-  scene.add(lv.group);
+  scene.add(lv.group); liteScene();
   setSky(...lv.sky);
   if (lv.light) { sun.intensity = lv.light.sun; hemi.intensity = lv.light.hemi; scene.environmentIntensity = lv.light.env; renderer.toneMappingExposure = lv.light.exp; }
   flakes.visible = !!lv.snow;
@@ -1163,8 +1213,8 @@ function menuButtons() {
   const nOk = SAVE.unlocked.includes('nuppa');
   $('cos').insertAdjacentHTML('beforeend', `<button data-nuppa="1" aria-pressed="${nOk && SAVE.withNuppa !== false}" ${nOk ? '' : 'disabled'}>Storebror med Nuppa<small>${nOk ? (SAVE.withNuppa !== false ? 'Nuppa er med' : 'Trykk for å ta henne med') : 'Vinnes: redd Nuppa ved demningen'}</small></button>`);
   $('cos').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (b.dataset.nuppa) SAVE.withNuppa = SAVE.withNuppa === false; else wear(b.dataset.id); save(); menuButtons(); }));
-  $('gfx').innerHTML = [['normal', 'Normal', 'Best på nettbrett'], ['hoy', 'Høy', 'Kontaktskygger og glød']].map(([id, n, s]) => `<button data-id="${id}" aria-pressed="${SAVE.gfx === id}">${n}<small>${s}</small></button>`).join('');
-  $('gfx').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { setGfx(b.dataset.id); menuButtons(); }));
+  $('gfx').innerHTML = [['lett', 'Lett', 'For eldre nettbrett og telefoner'], ['normal', 'Normal', 'For de fleste nettbrett'], ['hoy', 'Høy', 'PC: kontaktskygger og glød']].map(([id, n, s]) => `<button data-id="${id}" aria-pressed="${SAVE.gfx === id}">${n}<small>${s}</small></button>`).join('');
+  $('gfx').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { SAVE.gfxPicked = true; setGfx(b.dataset.id); menuButtons(); }));
   const best = SAVE.best[LV.id];
   $('best').textContent = best ? `Rekord i ${LV.name}: ${best} poeng` : '';
 }
@@ -1227,7 +1277,7 @@ window.claude?.hot?.snapshot?.(() => ({ lv: LV && LV.id, st: G.st, O: { x: O.x, 
 let last = performance.now();
 function loop(now) {
   requestAnimationFrame(loop);
-  const dt = Math.min(0.05, (now - last) / 1000); last = now; frameDt = dt;
+  const raw = (now - last) / 1000, dt = Math.min(0.05, raw); last = now; frameDt = dt; perfTick(raw);
   const T = now / 1000;
   if (G.st === 'play') G.t += dt;
   const run = G.st !== 'pause' && G.st !== 'talk';
